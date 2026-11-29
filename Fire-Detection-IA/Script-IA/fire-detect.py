@@ -25,7 +25,7 @@ GSTREAMER_CHANNEL = 101
 WINDOW_NAME = "IA Fire Detection System - 4MP"
 
 # AI Settings
-MODEL_PATH = "fire-detect-model.engine"
+MODEL_PATH = "fire_smoke_best.pt"
 CONFIDENCE_PREDICT = 0.4   # threshold used for inference (box plotting)
 CONFIDENCE_DETECT = 0.5    # a stricter threshold used to trigger an alert
 SMOKE_LOW = 100
@@ -186,6 +186,7 @@ def build_alert_payload(label: str, confidence: float) -> dict:
 print(f"Loading ({MODEL_PATH}) on GPU...")
 try:
     model = YOLO(MODEL_PATH)
+    print("Model classes:", model.names, flush=True)
 except Exception as e:
     print(f"Load of IA meet an issue: {e}")
     sys.exit(1)
@@ -194,8 +195,8 @@ print("IA ready !")
 ws_sender = WebSocketAlertSender(WS_URL)
 
 # Commented part to run from Docker
-#cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
-#cv2.resizeWindow(WINDOW_NAME, 1280, 720)
+cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
+cv2.resizeWindow(WINDOW_NAME, 1280, 720)
 
 #print("press 'q' to exit the program")
 
@@ -279,14 +280,14 @@ while program_running:
             last_heartbeat_time = now
 
         # dislay video stream (Only without Docker)
-        #cv2.imshow(WINDOW_NAME, annotated_frame if annotated_frame is not None else frame)
+        cv2.imshow(WINDOW_NAME, annotated_frame if annotated_frame is not None else frame)
 
         # closure management (Only whitout Docker)
-        #key = cv2.waitKey(1) & 0xFF
-        #if key == ord('q'):
+        key = cv2.waitKey(1) & 0xFF
+        if key == ord('q'):
         #    print("'q' pressed, program is stopping.")
         #    program_running = False
-        #    break
+            break
 #
         #try:
         #    if cv2.getWindowProperty(WINDOW_NAME, cv2.WND_PROP_AUTOSIZE) == -1:
